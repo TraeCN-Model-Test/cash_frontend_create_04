@@ -64,17 +64,7 @@
       </el-card>
     </div>
 
-    <!-- 操作按钮 -->
-    <div class="action-buttons">
-      <el-button
-        v-if="activeTab === 'todos' || activeTab === 'transactions'"
-        type="primary"
-        icon="Plus"
-        @click="showCreateModal = true"
-      >
-        {{ activeTab === 'todos' ? '创建待办' : '创建交易' }}
-      </el-button>
-    </div>
+
     
     <!-- 标签页内容 -->
     <el-tabs v-model="activeTab" class="data-tabs" @tab-click="handleTabClick">
@@ -85,7 +75,10 @@
           :columns="todoColumns"
           :loading="loading"
           :pagination="todosPagination"
+          :show-create-button="true"
+          create-button-text="创建待办"
           @page-change="handleTodosPageChange"
+          @create-click="handleCreateClick"
         />
       </el-tab-pane>
       
@@ -96,7 +89,10 @@
           :columns="transactionColumns"
           :loading="loading"
           :pagination="transactionsPagination"
+          :show-create-button="true"
+          create-button-text="创建交易"
           @page-change="handleTransactionsPageChange"
+          @create-click="handleCreateClick"
         />
       </el-tab-pane>
       
@@ -194,7 +190,7 @@ const transactionColumns = ref([
   { prop: 'category', label: '分类', width: 120, align: 'center' },
   { prop: 'tags', label: '标签', width: 150, align: 'center' },
   { prop: 'notes', label: '备注', minWidth: 200 },
-  { prop: 'created_at', label: '交易时间', width: 180, align: 'center', format: 'date' },
+  { prop: 'transaction_date', label: '交易时间', width: 180, align: 'center', format: 'date' },
   { prop: 'month', label: '月份', width: 100, align: 'center' }
 ])
 
@@ -386,6 +382,11 @@ const handleTabClick = (tab) => {
   // 切换tab时重新加载数据
   activeTab.value = tab.props.name
   fetchTabData(currentParams)
+}
+
+// 处理创建按钮点击
+const handleCreateClick = () => {
+  showCreateModal.value = true
 }
 
 // 处理分页变化

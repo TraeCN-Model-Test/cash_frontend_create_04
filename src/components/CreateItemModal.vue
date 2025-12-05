@@ -1,7 +1,6 @@
 <template>
   <el-dialog
-    :visible="visible"
-    @update:visible="handleVisibleChange"
+    v-model="dialogVisible"
     :title="modalTitle"
     width="500px"
     :before-close="handleClose"
@@ -163,6 +162,12 @@ const emit = defineEmits(['update:visible'])
 const formRef = ref(null)
 const submitting = ref(false)
 
+// 处理 Dialog 的 v-model
+const dialogVisible = computed({
+  get: () => props.visible,
+  set: (value) => emit('update:visible', value)
+})
+
 // 表单数据
 const formData = ref({
   // 待办事项字段
@@ -303,15 +308,10 @@ const handleSubmit = async () => {
   }
 }
 
-// 处理可见性变化
-const handleVisibleChange = (newVisible) => {
-  emit('update:visible', newVisible)
-}
-
 // 处理关闭
 const handleClose = () => {
   resetForm()
-  emit('update:visible', false)
+  dialogVisible.value = false
   props.onClose()
 }
 </script>
