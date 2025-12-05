@@ -48,3 +48,29 @@ export const getReports = async (params = {}) => {
     throw error
   }
 }
+
+// 创建待办事项
+export const createTodo = async (data) => {
+  console.log('createTodo called with data:', data)
+  try {
+    const result = await request.post('/todos', data)
+    console.log('createTodo result:', result)
+    return result
+  } catch (error) {
+    console.error('createTodo error:', error)
+    throw error
+  }
+}
+
+// 创建交易记录
+export const createTransaction = async (data) => {
+  console.log('createTransaction called with data:', data)
+  try {
+    const result = await request.post('/transactions', data)
+    console.log('createTransaction result:', result)
+    return result
+  } catch (error) {
+    console.error('createTransaction error:', error)
+    throw error
+  }
+}

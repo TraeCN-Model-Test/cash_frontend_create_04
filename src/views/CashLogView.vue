@@ -64,6 +64,18 @@
       </el-card>
     </div>
 
+    <!-- 操作按钮 -->
+    <div class="action-buttons">
+      <el-button
+        v-if="activeTab === 'todos' || activeTab === 'transactions'"
+        type="primary"
+        icon="Plus"
+        @click="showCreateModal = true"
+      >
+        {{ activeTab === 'todos' ? '创建待办' : '创建交易' }}
+      </el-button>
+    </div>
+    
     <!-- 标签页内容 -->
     <el-tabs v-model="activeTab" class="data-tabs" @tab-click="handleTabClick">
       <el-tab-pane label="待办事项" name="todos">
@@ -92,6 +104,14 @@
         <ReportVisualization :report-data="currentReportData" />
       </el-tab-pane>
     </el-tabs>
+    
+    <!-- 创建浮层组件 -->
+    <CreateItemModal
+      v-model:visible="showCreateModal"
+      :type="createModalType"
+      :on-submit="handleCreateSubmit"
+      :on-close="handleCreateClose"
+    />
   </div>
 </template>
 
@@ -100,13 +120,15 @@ import { ref, reactive, onMounted, computed } from 'vue'
 import FilterForm from '../components/FilterForm.vue'
 import DataList from '../components/DataList.vue'
 import ReportVisualization from '../components/ReportVisualization.vue'
-import { List, Wallet, Document } from '@element-plus/icons-vue'
+import CreateItemModal from '../components/CreateItemModal.vue'
+import { List, Wallet, Document, Plus } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
-import { getTodos, getTransactions, getReports } from '../api/index.js'
+import { getTodos, getTransactions, getReports, createTodo, createTransaction } from '../api/index.js'
 
 const loading = ref(false)
 const currentParams = reactive({})
 const activeTab = ref('todos') // 默认显示待办事项
+const showCreateModal = ref(false) // 控制创建浮层显示
 
 // 数据存储
 const todos = ref([])
@@ -148,6 +170,11 @@ const reportsPagination = reactive({
   total: 0
 })
 
+// 创建浮层类型
+const createModalType = computed(() => {
+  return activeTab.value === 'todos' ? 'todo' : 'transaction'
+})
+
 // 表格列定义
 const todoColumns = ref([
   { prop: 'id', label: 'ID', width: 80, align: 'center' },
@@ -172,6 +199,28 @@ const transactionColumns = ref([
 ])
 
 
+
+// 处理创建提交
+const handleCreateSubmit = async (data) => {
+  try {
+    if (createModalType.value === 'todo') {
+      await createTodo(data)
+    } else {
+      await createTransaction(data)
+    }
+    
+    // 提交成功后重新获取当前tab的数据
+    await fetchTabData(currentParams)
+  } catch (error) {
+    console.error('创建失败:', error)
+    throw error
+  }
+}
+
+// 处理创建关闭
+const handleCreateClose = () => {
+  showCreateModal.value = false
+}
 
 // 获取当前tab页的数据
 const fetchTabData = async (params = {}) => {
