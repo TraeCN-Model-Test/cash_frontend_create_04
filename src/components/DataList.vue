@@ -1,8 +1,20 @@
 <template>
   <div class="data-list card">
     <div class="list-header">
-      <h3 class="subtitle">{{ title }}</h3>
-      <span class="count">{{ data.length }} 条记录</span>
+      <div class="header-left">
+        <h3 class="subtitle">{{ title }}</h3>
+        <span class="count">{{ data.length }} 条记录</span>
+      </div>
+      <div class="header-right" v-if="showCreateButton">
+        <el-button
+          type="primary"
+          :icon="Plus"
+          @click="$emit('create-click')"
+          class="create-button"
+        >
+          {{ createButtonText }}
+        </el-button>
+      </div>
     </div>
     
     <el-table
@@ -81,6 +93,7 @@
 
 <script setup>
 import { ref, computed, watch } from 'vue'
+import { Plus } from '@element-plus/icons-vue'
 import dayjs from 'dayjs'
 import StatusTag from './StatusTag.vue'
 import TagDisplay from './TagDisplay.vue'
@@ -105,10 +118,18 @@ const props = defineProps({
   pagination: {
     type: Object,
     default: null
+  },
+  showCreateButton: {
+    type: Boolean,
+    default: false
+  },
+  createButtonText: {
+    type: String,
+    default: '创建'
   }
 })
 
-const emit = defineEmits(['page-change'])
+const emit = defineEmits(['page-change', 'create-click'])
 
 // 计算当前页显示的数据
 const paginatedData = computed(() => {
@@ -301,6 +322,53 @@ const getTagColor = (tag) => {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 16px;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+}
+
+.create-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+/* 确保Element Plus按钮内部文字居中 */
+:deep(.header-right .el-button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-width: 100px;
+}
+
+:deep(.header-right .el-button .el-button__content) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 4px;
+  width: 100%;
+}
+
+:deep(.header-right .el-button .el-icon) {
+  margin-right: 4px;
+}
+
+:deep(.header-right .el-button span) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
 }
 
 .count {

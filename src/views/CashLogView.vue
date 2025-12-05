@@ -64,6 +64,8 @@
       </el-card>
     </div>
 
+
+    
     <!-- 标签页内容 -->
     <el-tabs v-model="activeTab" class="data-tabs" @tab-click="handleTabClick">
       <el-tab-pane label="待办事项" name="todos">
@@ -73,7 +75,10 @@
           :columns="todoColumns"
           :loading="loading"
           :pagination="todosPagination"
+          :show-create-button="true"
+          create-button-text="创建待办"
           @page-change="handleTodosPageChange"
+          @create-click="handleCreateClick"
         />
       </el-tab-pane>
       
@@ -84,7 +89,10 @@
           :columns="transactionColumns"
           :loading="loading"
           :pagination="transactionsPagination"
+          :show-create-button="true"
+          create-button-text="创建交易"
           @page-change="handleTransactionsPageChange"
+          @create-click="handleCreateClick"
         />
       </el-tab-pane>
       
@@ -92,6 +100,14 @@
         <ReportVisualization :report-data="currentReportData" />
       </el-tab-pane>
     </el-tabs>
+    
+    <!-- 创建浮层组件 -->
+    <CreateItemModal
+      v-model:visible="showCreateModal"
+      :type="createModalType"
+      :on-submit="handleCreateSubmit"
+      :on-close="handleCreateClose"
+    />
   </div>
 </template>
 
@@ -100,13 +116,15 @@ import { ref, reactive, onMounted, computed } from 'vue'
 import FilterForm from '../components/FilterForm.vue'
 import DataList from '../components/DataList.vue'
 import ReportVisualization from '../components/ReportVisualization.vue'
-import { List, Wallet, Document } from '@element-plus/icons-vue'
+import CreateItemModal from '../components/CreateItemModal.vue'
+import { List, Wallet, Document, Plus } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
-import { getTodos, getTransactions, getReports } from '../api/index.js'
+import { getTodos, getTransactions, getReports, createTodo, createTransaction } from '../api/index.js'
 
 const loading = ref(false)
 const currentParams = reactive({})
 const activeTab = ref('todos') // 默认显示待办事项
+const showCreateModal = ref(false) // 控制创建浮层显示
 
 // 数据存储
 const todos = ref([])
@@ -148,6 +166,11 @@ const reportsPagination = reactive({
   total: 0
 })
 
+// 创建浮层类型
+const createModalType = computed(() => {
+  return activeTab.value === 'todos' ? 'todo' : 'transaction'
+})
+
 // 表格列定义
 const todoColumns = ref([
   { prop: 'id', label: 'ID', width: 80, align: 'center' },
@@ -167,11 +190,33 @@ const transactionColumns = ref([
   { prop: 'category', label: '分类', width: 120, align: 'center' },
   { prop: 'tags', label: '标签', width: 150, align: 'center' },
   { prop: 'notes', label: '备注', minWidth: 200 },
-  { prop: 'created_at', label: '交易时间', width: 180, align: 'center', format: 'date' },
+  { prop: 'transaction_date', label: '交易时间', width: 180, align: 'center', format: 'date' },
   { prop: 'month', label: '月份', width: 100, align: 'center' }
 ])
 
 
+
+// 处理创建提交
+const handleCreateSubmit = async (data) => {
+  try {
+    if (createModalType.value === 'todo') {
+      await createTodo(data)
+    } else {
+      await createTransaction(data)
+    }
+    
+    // 提交成功后重新获取当前tab的数据
+    await fetchTabData(currentParams)
+  } catch (error) {
+    console.error('创建失败:', error)
+    throw error
+  }
+}
+
+// 处理创建关闭
+const handleCreateClose = () => {
+  showCreateModal.value = false
+}
 
 // 获取当前tab页的数据
 const fetchTabData = async (params = {}) => {
@@ -337,6 +382,11 @@ const handleTabClick = (tab) => {
   // 切换tab时重新加载数据
   activeTab.value = tab.props.name
   fetchTabData(currentParams)
+}
+
+// 处理创建按钮点击
+const handleCreateClick = () => {
+  showCreateModal.value = true
 }
 
 // 处理分页变化
